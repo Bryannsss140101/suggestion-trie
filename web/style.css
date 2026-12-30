@@ -65,6 +65,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .scroll { margin: 32px -24px 0; padding-inline: 24px; overflow-x: auto; }
 #trie { display: block; }
+line, circle { vector-effect: non-scaling-stroke; }
 line { stroke: var(--line); stroke-width: 1.5; }
 circle { fill: var(--node); stroke: var(--line); stroke-width: 1.5; }
 text { fill: var(--text); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }

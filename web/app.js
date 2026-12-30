@@ -6,6 +6,7 @@ const CAPACITY = 256;
 const COLUMN = 40;
 const ROW = 44;
 const RADIUS = 16;
+const small = matchMedia("(max-width: 760px)");
 const text = document.getElementById("text");
 const drawing = document.getElementById("trie");
 const buttons = document.querySelectorAll("#suggestions button");
@@ -71,8 +72,10 @@ function draw(words, typed) {
   const width = Math.max(0, ...nodes.map((node) => node.x)) + 2 * margin;
   const height = Math.max(0, ...nodes.map((node) => node.y)) + 2 * margin;
   drawing.setAttribute("viewBox", `${-margin} ${-margin} ${width} ${height}`);
-  drawing.setAttribute("width", width);
-  drawing.setAttribute("height", height);
+  const available = text.clientWidth / width;
+  const scale = Math.max(1, Math.min(available, small.matches ? 1.15 : 1.5));
+  drawing.setAttribute("width", width * scale);
+  drawing.setAttribute("height", height * scale);
   drawing.setAttribute("aria-label", `Trie with ${words.join(", ") || "no suggestions"}`);
 }
 
@@ -97,6 +100,7 @@ function accept(word) {
 
 for (const button of buttons) button.addEventListener("click", () => accept(button.textContent));
 text.addEventListener("input", update);
+small.addEventListener("change", update);
 document.addEventListener("selectionchange", () => { if (document.activeElement === text) update(); });
 
 write(new Uint8Array(corpus));
