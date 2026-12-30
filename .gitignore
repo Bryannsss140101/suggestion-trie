@@ -36,3 +36,8 @@
 
 # CMake
 cmake-build-debug/
+
+# Build
+build/
+web/trie.wasm
+web/corpus.txt

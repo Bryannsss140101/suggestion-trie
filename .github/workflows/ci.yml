@@ -1,0 +1,53 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -S . -B build
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Check memory and undefined behavior
+        if: runner.os == 'Linux'
+        run: |
+          g++ -std=c++20 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Iinclude src/Trie.cpp src/Predictor.cpp tests/trie_test.cpp -o trie_test
+          ./trie_test
+          g++ -std=c++20 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Iinclude src/Trie.cpp src/Suggestion.cpp examples/main.cpp -o example
+          printf 'notting h\n\n' | ./example | grep 'notting hill'
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: sh web/build.sh
+      - run: mkdir site && cp web/index.html web/style.css web/app.js web/trie.wasm web/corpus.txt site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: [test, demo]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

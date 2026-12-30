@@ -6,14 +6,11 @@
 #define NODE_H
 
 struct Node {
-    Node **children;
-    bool word_end;
+    // Letters a-z and space
+    static constexpr int SIZE = 27;
 
-    Node() : children(nullptr), word_end(false) {
-        children = new Node *[27];
-        for (int i = 0; i < 27; ++i)
-            children[i] = nullptr;
-    }
+    Node *children[SIZE] = {};
+    int count = 0; // Times the word was inserted, 0 if no word ends here
 };
 
 #endif //NODE_H

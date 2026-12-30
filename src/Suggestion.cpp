@@ -2,51 +2,39 @@
 // Created by Bryan on 12/15/2024.
 //
 
+#include <fstream>
 #include <iostream>
-#include <conio.h>
-#include "../include/Suggestion.h"
+#include <stdexcept>
+#include "Suggestion.h"
 
-Suggestion::Suggestion(const std::string &file_name)
-    : path("../data/" + file_name), file(path) {
-    if (!read_file())
-        throw std::runtime_error("File not found");
-
-    search();
+Suggestion::Suggestion(const std::string &path) {
+    if (!read_file(path))
+        throw std::runtime_error("File not found: " + path);
 }
 
-Suggestion::~Suggestion() {
-    if (file.is_open())
-        file.close();
-}
-
-bool Suggestion::read_file() {
+bool Suggestion::read_file(const std::string &path) {
+    std::ifstream file(path);
     if (!file.is_open())
         return false;
 
     std::string line;
-    while (std::getline(file, line))
-        if (line != "")
-            trie.insert(line);
-
-    file.close();
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        trie.insert(line);
+    }
     return true;
 }
 
-void Suggestion::search() {
-    while (true) {
-        std::string prefix;
-        std::cout << "Enter your word: ", std::cin >> prefix;
-        std::cin.clear();
-
+void Suggestion::search() const {
+    std::string prefix;
+    while (std::cout << "Enter your word: " && std::getline(std::cin, prefix) && !prefix.empty()) {
         const auto suggestions = trie.suggest(prefix);
 
         if (suggestions.empty())
-            printf("No results were found for your search (%s)\n", prefix.c_str());
+            std::cout << "No results were found for your search (" << prefix << ")\n";
         else
             for (const auto &e: suggestions)
-                printf("|--------------> %s\n", e.c_str());
-
-        _getch();
-        system("cls");
+                std::cout << "|--------------> " << e << "\n";
     }
 }

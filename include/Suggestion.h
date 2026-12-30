@@ -1,27 +1,24 @@
 //
 // Created by Bryan on 12/15/2024.
 //
+
 #ifndef SUGGESTION_H
 #define SUGGESTION_H
 
-#include <fstream>
 #include <string>
-#include <Trie.h>
+#include "Trie.h"
 
+// Console search over a file with one entry per line
 class Suggestion {
 public:
-    explicit Suggestion(const std::string &file_name);
+    explicit Suggestion(const std::string &path);
 
-    ~Suggestion();
+    void search() const;
 
 private:
-    std::string path;
-    std::ifstream file;
     Trie trie;
 
-    bool read_file();
-
-    void search();
+    bool read_file(const std::string &path);
 };
 
 #endif //SUGGESTION_H

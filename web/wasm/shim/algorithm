@@ -1,0 +1,38 @@
+// Minimal <algorithm> for WebAssembly
+#pragma once
+
+namespace std {
+template<class T>
+const T &max(const T &a, const T &b) { return a < b ? b : a; }
+
+template<class T>
+const T &min(const T &a, const T &b) { return b < a ? b : a; }
+
+template<class It, class Test>
+bool all_of(It first, It last, Test test) {
+    for (; first != last; ++first)
+        if (!test(*first))
+            return false;
+    return true;
+}
+
+template<class It, class T>
+It find(It first, It last, const T &value) {
+    while (first != last && !(*first == value))
+        ++first;
+    return first;
+}
+
+template<class T, class Less>
+void partial_sort(T *first, T *middle, T *last, Less less) {
+    for (; first != middle; ++first) {
+        T *best = first;
+        for (T *item = first + 1; item != last; ++item)
+            if (less(*item, *best))
+                best = item;
+        T item = static_cast<T &&>(*first);
+        *first = static_cast<T &&>(*best);
+        *best = static_cast<T &&>(item);
+    }
+}
+}

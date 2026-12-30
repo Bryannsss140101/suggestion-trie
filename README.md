@@ -1,41 +1,78 @@
-![status](https://img.shields.io/badge/status-in_process-yellow)
-![Version](https://img.shields.io/badge/version-v1.0.0-blue)
-[![License](https://img.shields.io/badge/licencia-MIT-orange)](LICENSE)
+# Suggestion Trie
 
-# 🔠 Suggestion Trie
+[![Build](https://github.com/Bryannsss140101/sugestion-trie/actions/workflows/ci.yml/badge.svg)](https://github.com/Bryannsss140101/sugestion-trie/actions/workflows/ci.yml)
 
-Un proyecto en `C++` que implementa un `Árbol Trie` combinado con un algoritmo de búsqueda en profundidad `(DFS)` para ofrecer sugerencias rápidas y eficientes basadas en prefijos. Es ideal para aplicaciones de autocompletado y búsqueda predictiva, mejorando el rendimiento en búsquedas interactivas.
+A trie in C++20 for autocompletion and text prediction, with no dependencies beyond the standard library.
 
-### 📜 Tabla de contenido
-1. [Descripción]
-2. [Funciones]
-3. [Implementación](#%EF%B8%8F-implementaci%C3%B3n)
-4. [Contribuciones](#-contribuciones)
-  
-### 🖥️ Implementación
-Para ejecutar este proyecto en tu máquina local, clona el repositorio y ejecuta el archivo `main.cpp`.
-```bash
-git clone https://github.com/Bryannsss140101/SugestionTrie.git
-cd SugestionTrie
+**[Live demo](https://bryannsss140101.github.io/sugestion-trie/)**
+
+<p align="center">
+  <a href="https://bryannsss140101.github.io/sugestion-trie/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/images/trie-dark.svg">
+      <img src="assets/images/trie-light.svg" alt="Trie with the words suggest, sugar and sun after typing su" width="480">
+    </picture>
+  </a>
+</p>
+
+The demo is a text predictor that runs the same C++ classes in the browser, compiled to WebAssembly.
+
+## Usage
+
+### Autocompletion
+
+```cpp
+#include "Trie.h"
+
+Trie trie;
+for (const char *word : {"sun", "sugar", "suggest", "sun"})
+    trie.insert(word);
+
+trie.search("sugar");     // true
+trie.search_with("sug");  // true
+trie.suggest("su");       // sugar, suggest, sun
+trie.suggest("su", 1);    // sun, the most frequent
 ```
 
-### 🤝 Contribuciones
-¡Las contribuciones son bienvenidas! Si encuentras algún error o tienes sugerencias de mejora, no dudes en abrir un issue o hacer un pull request. Sigue estos pasos para contribuir:
+### Text prediction
 
-1. **Haz un fork**: Haz clic en "Fork" en GitHub para crear tu propia copia del proyecto.
-2. **Crea una nueva rama**:
-   ```bash
-   git checkout -b new-branch.
-   ```
-4. **Realiza los cambios necesarios**: Edita los archivos que necesites.
-5. **Haz commit de tus cambios**:
-   ```bash
-   git add .
-   git commit -m "My awesome commit"
-   ```
-7. **Sube tus cambios**:
-   ```bash
-   git push origin new-branch
-   ```
-9. **Crea un pull**: Dirigete a GitHub y crea un `pull request` para agregar tus cambios.
+```cpp
+#include "Predictor.h"
 
+Predictor predictor;
+predictor.learn("Thank you for the help. Thank you for the coffee.");
+
+predictor.predict("Thank y");         // you
+predictor.predict("Thank you ", 1);   // for
+```
+
+`Predictor` stores words, pairs and triples of words in three tries. A prediction looks for the last two words first, then the last one, and then any word with the same prefix.
+
+## Functions
+
+`L` is the length of the text and `M` is the number of nodes below the prefix.
+
+| Function | Description | Time |
+| :--- | :--- | :---: |
+| `insert` | Adds a word, or counts it again | O(L) |
+| `search` | Checks if a word exists | O(L) |
+| `search_with` | Checks if a prefix exists | O(L) |
+| `suggest` | Lists the words with a prefix | O(L + M) |
+
+Words can contain the letters a to z and spaces. Uppercase letters are stored in lowercase, and words with other characters are ignored.
+
+## Build and test
+
+Requires CMake 3.16 and a C++20 compiler.
+
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build
+```
+
+The console example searches a file with one entry per line, such as `data/movies.txt`.
+
+## License
+
+Released under the [MIT License](LICENSE).

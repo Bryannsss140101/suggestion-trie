@@ -4,6 +4,7 @@
 
 #ifndef TRIE_H
 #define TRIE_H
+
 #include <string>
 #include <vector>
 #include "Node.h"
@@ -12,28 +13,45 @@ class Trie {
 public:
     Trie();
 
+    Trie(const Trie &) = delete;
+
+    Trie &operator=(const Trie &) = delete;
+
+    ~Trie();
+
     void insert(const std::string &word);
 
-    bool search(const std::string &word);
+    bool search(const std::string &word) const;
 
-    bool search_with(const std::string &prefix);
+    bool search_with(const std::string &prefix) const;
 
-    std::vector<std::string> suggest(const std::string &prefix);
+    // All the words with the prefix, in alphabetical order
+    std::vector<std::string> suggest(const std::string &prefix) const;
+
+    // The most frequent words with the prefix
+    std::vector<std::string> suggest(const std::string &prefix, int limit) const;
 
 private:
+    struct Match {
+        std::string word;
+        int count;
+    };
+
     Node *root;
 
-    bool is_alpha(const std::string &word) const;
+    static int to_index(char c);
 
-    int to_index(char c) const;
+    static char to_char(int index);
 
-    Node *insert(const std::string &word, Node *node);
+    static bool is_alpha(const std::string &word);
 
-    bool search(const std::string &word, Node *node);
+    const Node *find(const std::string &word) const;
 
-    Node *find(const std::string &word, Node *node);
+    std::vector<Match> matches(const std::string &prefix) const;
 
-    void DFS(const std::string &prefix, Node *node, std::vector<std::string> &words);
+    static void DFS(std::string &word, const Node *node, std::vector<Match> &words);
+
+    static void destroy(const Node *node);
 };
 
 #endif //TRIE_H

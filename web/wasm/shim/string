@@ -1,0 +1,88 @@
+// Minimal <string> for WebAssembly
+#pragma once
+
+namespace std {
+using size_t = decltype(sizeof 0);
+
+class string {
+public:
+    string() = default;
+
+    string(const char *text) { while (*text) push_back(*text++); }
+
+    string(const char *text, size_t size) { append(text, size); }
+
+    string(const string &other) { append(other.buffer, other.length); }
+
+    string(string &&other) noexcept { swap(other); }
+
+    string &operator=(string other) noexcept {
+        swap(other);
+        return *this;
+    }
+
+    ~string() { delete[] buffer; }
+
+    size_t size() const { return length; }
+    bool empty() const { return length == 0; }
+    void clear() { length = 0; }
+    void pop_back() { --length; }
+
+    void push_back(char c) {
+        reserve(length + 1);
+        buffer[length++] = c;
+    }
+
+    string substr(size_t start) const { return string(buffer + start, length - start); }
+
+    const char *begin() const { return buffer; }
+    const char *end() const { return buffer + length; }
+
+    friend string operator+(string a, const string &b) {
+        a.append(b.buffer, b.length);
+        return a;
+    }
+
+    friend bool operator==(const string &a, const string &b) {
+        return a.length == b.length && !(a < b) && !(b < a);
+    }
+
+    friend bool operator<(const string &a, const string &b) {
+        for (size_t i = 0; i < a.length && i < b.length; ++i)
+            if (a.buffer[i] != b.buffer[i])
+                return static_cast<unsigned char>(a.buffer[i]) < static_cast<unsigned char>(b.buffer[i]);
+        return a.length < b.length;
+    }
+
+private:
+    char *buffer = nullptr;
+    size_t length = 0;
+    size_t capacity = 0;
+
+    void append(const char *text, size_t size) {
+        if (size == 0)
+            return;
+        reserve(length + size);
+        for (size_t i = 0; i < size; ++i)
+            buffer[length++] = text[i];
+    }
+
+    void reserve(size_t size) {
+        if (size <= capacity)
+            return;
+        capacity = size < 16 ? 16 : 2 * size;
+        char *larger = new char[capacity];
+        for (size_t i = 0; i < length; ++i)
+            larger[i] = buffer[i];
+        delete[] buffer;
+        buffer = larger;
+    }
+
+    void swap(string &other) noexcept {
+        char *b = buffer;
+        const size_t l = length, c = capacity;
+        buffer = other.buffer, length = other.length, capacity = other.capacity;
+        other.buffer = b, other.length = l, other.capacity = c;
+    }
+};
+}

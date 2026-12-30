@@ -1,0 +1,47 @@
+// Minimal <vector> for WebAssembly
+#pragma once
+
+namespace std {
+template<class T>
+class vector {
+public:
+    vector() = default;
+
+    vector(const vector &) = delete;
+
+    vector &operator=(const vector &) = delete;
+
+    vector(vector &&other) noexcept : items(other.items), length(other.length), capacity(other.capacity) {
+        other.items = nullptr;
+        other.length = other.capacity = 0;
+    }
+
+    ~vector() { delete[] items; }
+
+    decltype(sizeof 0) size() const { return length; }
+
+    void push_back(T item) {
+        if (length == capacity) {
+            capacity = capacity == 0 ? 8 : 2 * capacity;
+            T *larger = new T[capacity];
+            for (decltype(length) i = 0; i < length; ++i)
+                larger[i] = static_cast<T &&>(items[i]);
+            delete[] items;
+            items = larger;
+        }
+        items[length++] = static_cast<T &&>(item);
+    }
+
+    T &operator[](int i) { return items[i]; }
+
+    T *begin() { return items; }
+    T *end() { return items + length; }
+    const T *begin() const { return items; }
+    const T *end() const { return items + length; }
+
+private:
+    T *items = nullptr;
+    decltype(sizeof 0) length = 0;
+    decltype(sizeof 0) capacity = 0;
+};
+}

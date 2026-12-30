@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 408 152" font-family="Consolas, Inconsolata, Menlo, monospace" font-size="17" font-weight="700" text-anchor="middle">
+<line x1="0" y1="67.5" x2="52" y2="67.5" stroke="#63c08c" stroke-width="2.5"/>
+<line x1="52" y1="67.5" x2="104" y2="67.5" stroke="#63c08c" stroke-width="2.5"/>
+<line x1="104" y1="67.5" x2="156" y2="27.0" stroke="#6b6b6b" stroke-width="1.5"/>
+<line x1="156" y1="27.0" x2="208" y2="0" stroke="#6b6b6b" stroke-width="1.5"/>
+<line x1="208" y1="0" x2="260" y2="0" stroke="#6b6b6b" stroke-width="1.5"/>
+<line x1="260" y1="0" x2="312" y2="0" stroke="#6b6b6b" stroke-width="1.5"/>
+<line x1="312" y1="0" x2="364" y2="0" stroke="#6b6b6b" stroke-width="1.5"/>
+<line x1="156" y1="27.0" x2="208" y2="54" stroke="#6b6b6b" stroke-width="1.5"/>
+<line x1="208" y1="54" x2="260" y2="54" stroke="#6b6b6b" stroke-width="1.5"/>
+<line x1="104" y1="67.5" x2="156" y2="108" stroke="#6b6b6b" stroke-width="1.5"/>
+<circle cx="0" cy="67.5" r="20" fill="#0d1117" stroke="#63c08c" stroke-width="2.5"/>
+<circle cx="52" cy="67.5" r="20" fill="#0d1117" stroke="#63c08c" stroke-width="2.5"/><text x="52" y="72.5" fill="#d1d7e0">s</text>
+<circle cx="104" cy="67.5" r="20" fill="#0d1117" stroke="#63c08c" stroke-width="2.5"/><text x="104" y="72.5" fill="#d1d7e0">u</text>
+<circle cx="156" cy="27.0" r="20" fill="#0d1117" stroke="#6b6b6b" stroke-width="1.5"/><text x="156" y="32.0" fill="#d1d7e0">g</text>
+<circle cx="208" cy="0" r="20" fill="#0d1117" stroke="#6b6b6b" stroke-width="1.5"/><text x="208" y="5" fill="#d1d7e0">g</text>
+<circle cx="260" cy="0" r="20" fill="#0d1117" stroke="#6b6b6b" stroke-width="1.5"/><text x="260" y="5" fill="#d1d7e0">e</text>
+<circle cx="312" cy="0" r="20" fill="#0d1117" stroke="#6b6b6b" stroke-width="1.5"/><text x="312" y="5" fill="#d1d7e0">s</text>
+<circle cx="364" cy="0" r="20" fill="#63c08c" stroke="#63c08c" stroke-width="1.5"/><text x="364" y="5" fill="#0d1117">t</text>
+<circle cx="208" cy="54" r="20" fill="#0d1117" stroke="#6b6b6b" stroke-width="1.5"/><text x="208" y="59" fill="#d1d7e0">a</text>
+<circle cx="260" cy="54" r="20" fill="#63c08c" stroke="#63c08c" stroke-width="1.5"/><text x="260" y="59" fill="#0d1117">r</text>
+<circle cx="156" cy="108" r="20" fill="#63c08c" stroke="#63c08c" stroke-width="1.5"/><text x="156" y="113" fill="#0d1117">n</text>
+</svg>
