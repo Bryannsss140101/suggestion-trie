@@ -1,13 +1,13 @@
 # Suggestion Trie
 
-[![Build](https://github.com/Bryannsss140101/sugestion-trie/actions/workflows/ci.yml/badge.svg)](https://github.com/Bryannsss140101/sugestion-trie/actions/workflows/ci.yml)
+[![Build](https://github.com/Bryannsss140101/suggestion-trie/actions/workflows/ci.yml/badge.svg)](https://github.com/Bryannsss140101/suggestion-trie/actions/workflows/ci.yml)
 
 A trie in C++20 for autocompletion and text prediction, with no dependencies beyond the standard library.
 
-**[Live demo](https://bryannsss140101.github.io/sugestion-trie/)**
+**[Live demo](https://bryannsss140101.github.io/suggestion-trie/)**
 
 <p align="center">
-  <a href="https://bryannsss140101.github.io/sugestion-trie/">
+  <a href="https://bryannsss140101.github.io/suggestion-trie/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/images/trie-dark.svg">
       <img src="assets/images/trie-light.svg" alt="Trie with the words suggest, sugar and sun after typing su" width="480">
