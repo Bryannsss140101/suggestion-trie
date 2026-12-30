@@ -15,7 +15,7 @@ A trie in C++20 for autocompletion and text prediction, with no dependencies bey
   </a>
 </p>
 
-The demo is a text predictor that runs the same C++ classes in the browser, compiled to WebAssembly.
+The demo is a search box with suggestions. It runs the same C++ classes in the browser, compiled to WebAssembly.
 
 ## Usage
 
@@ -40,13 +40,14 @@ trie.suggest("su", 1);    // sun, the most frequent
 #include "Predictor.h"
 
 Predictor predictor;
-predictor.learn("Thank you for the help. Thank you for the coffee.");
+predictor.learn("How to draw. How to cook rice. Learn to cook.");
 
-predictor.predict("Thank y");         // you
-predictor.predict("Thank you ", 1);   // for
+predictor.complete("how to ");     // how to draw, how to cook rice
+predictor.complete("I learn t");   // I learn to
+predictor.predict("how to ");      // cook, draw, to
 ```
 
-`Predictor` stores words, pairs and triples of words in three tries. A prediction looks for the last two words first, then the last one, and then any word with the same prefix.
+`Predictor` stores sentences, words, pairs and triples of words in four tries. `complete` returns whole sentences, and `predict` returns only the next word.
 
 ## Functions
 

@@ -28,7 +28,7 @@ public:
     // All the words with the prefix, in alphabetical order
     std::vector<std::string> suggest(const std::string &prefix) const;
 
-    // The most frequent words with the prefix
+    // The most frequent words with the prefix, the shortest first on a tie
     std::vector<std::string> suggest(const std::string &prefix, int limit) const;
 
 private:

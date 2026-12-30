@@ -27,6 +27,7 @@ public:
     bool empty() const { return length == 0; }
     void clear() { length = 0; }
     void pop_back() { --length; }
+    char back() const { return buffer[length - 1]; }
 
     void push_back(char c) {
         reserve(length + 1);

@@ -60,10 +60,10 @@ EXPORT(learn) void learn(int size) {
     predictor->learn(std::string(text, size));
 }
 
-// Writes the predictions over the text, one per line, and returns their length
-EXPORT(predict) int predict(int size, int limit, int capacity) {
+// Writes the completions over the text, one per line, and returns their length
+EXPORT(complete) int complete(int size, int limit, int capacity) {
     int length = 0;
-    for (const std::string &word: predictor->predict(std::string(text, size), limit)) {
+    for (const std::string &word: predictor->complete(std::string(text, size), limit)) {
         if (length + static_cast<int>(word.size()) + 1 > capacity)
             break;
         for (const char c: word)

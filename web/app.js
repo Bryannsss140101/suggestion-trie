@@ -2,14 +2,16 @@ const [module, corpus] = await Promise.all(["trie.wasm", "corpus.txt"].map(async
 const { instance } = await WebAssembly.instantiate(module);
 const trie = instance.exports;
 
-const CAPACITY = 256;
+const CAPACITY = 1024;
+const BRANCHES = 5;
 const COLUMN = 40;
 const ROW = 44;
 const RADIUS = 16;
-const small = matchMedia("(max-width: 760px)");
+const small = matchMedia("(max-width: 900px)");
 const text = document.getElementById("text");
+const list = document.getElementById("suggestions");
 const drawing = document.getElementById("trie");
-const buttons = document.querySelectorAll("#suggestions button");
+let selected = -1;
 
 function write(bytes) {
   const address = trie.buffer(Math.max(bytes.length, CAPACITY));
@@ -17,22 +19,17 @@ function write(bytes) {
   return address;
 }
 
-function predict(before) {
-  const bytes = new TextEncoder().encode(before);
-  const address = write(bytes);
-  const length = trie.predict(bytes.length, buttons.length, CAPACITY);
-  const words = new TextDecoder().decode(new Uint8Array(trie.memory.buffer, address, length));
-  return words.split("\n").filter(Boolean);
+function learn(bytes) {
+  write(bytes);
+  trie.learn(bytes.length);
 }
 
-const textBefore = () => text.value.slice(0, text.selectionStart);
-const currentWord = (before) => before.match(/[a-z]*$/i)[0];
-
-function withCase(word, before) {
-  const typed = currentWord(before);
-  const start = before.slice(0, before.length - typed.length);
-  const capital = typed ? /^[A-Z]/.test(typed) : /(^|[.!?\n])\s*$/.test(start);
-  return capital || word === "i" ? word[0].toUpperCase() + word.slice(1) : word;
+function complete(query) {
+  const bytes = new TextEncoder().encode(query);
+  const address = write(bytes);
+  const length = trie.complete(bytes.length, small.matches ? 6 : 8, CAPACITY);
+  const lines = new TextDecoder().decode(new Uint8Array(trie.memory.buffer, address, length));
+  return lines.split("\n").filter(Boolean);
 }
 
 // Joins the words by their common prefixes, one row per final branch
@@ -72,7 +69,8 @@ function draw(words, typed) {
   const width = Math.max(0, ...nodes.map((node) => node.x)) + 2 * margin;
   const height = Math.max(0, ...nodes.map((node) => node.y)) + 2 * margin;
   drawing.setAttribute("viewBox", `${-margin} ${-margin} ${width} ${height}`);
-  const available = text.clientWidth / width;
+  const { paddingLeft, paddingRight } = getComputedStyle(drawing.parentElement);
+  const available = (drawing.parentElement.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / width;
   const scale = Math.max(1, Math.min(available, small.matches ? 1.15 : 1.5));
   drawing.setAttribute("width", width * scale);
   drawing.setAttribute("height", height * scale);
@@ -80,30 +78,58 @@ function draw(words, typed) {
 }
 
 function update() {
-  const before = textBefore();
-  const words = predict(before);
-  buttons.forEach((button, i) => {
-    button.textContent = words[i] ? withCase(words[i], before) : "";
-    button.disabled = !words[i];
-  });
-  draw(words, currentWord(before).length);
+  const query = text.value.toLowerCase().replace(/\s+/g, " ").trimStart();
+  const suggestions = query ? complete(query) : [];
+  list.replaceChildren(...suggestions.map((suggestion, i) => {
+    const item = document.createElement("li");
+    const rest = document.createElement("b");
+    rest.textContent = suggestion.slice(query.length);
+    item.append(query, rest);
+    item.id = `suggestion-${i}`;
+    item.role = "option";
+    return item;
+  }));
+  text.setAttribute("aria-expanded", suggestions.length > 0);
+  select(-1);
+
+  // The trie shows the word being typed
+  const start = query.lastIndexOf(" ") + 1;
+  const words = new Set(suggestions.map((suggestion) => suggestion.slice(start).split(" ")[0]));
+  draw([...words].slice(0, BRANCHES), query.length - start);
 }
 
-function accept(word) {
-  const before = textBefore();
-  const after = text.value.slice(text.selectionEnd);
-  const start = before.length - currentWord(before).length;
-  text.setRangeText(after.startsWith(" ") ? word : `${word} `, start, text.selectionEnd, "end");
+function select(index) {
+  selected = index;
+  [...list.children].forEach((item, i) => { item.ariaSelected = i === index; });
+  if (index < 0) text.removeAttribute("aria-activedescendant");
+  else text.setAttribute("aria-activedescendant", list.children[index].id);
+}
+
+// A chosen suggestion is learned again, so it goes up in the list
+function choose(item) {
+  text.value = item.textContent;
+  learn(new TextEncoder().encode(text.value));
   text.focus();
   update();
 }
 
-for (const button of buttons) button.addEventListener("click", () => accept(button.textContent));
+list.addEventListener("click", (event) => {
+  const item = event.target.closest("li");
+  if (item) choose(item);
+});
+
+text.addEventListener("keydown", (event) => {
+  const count = list.children.length;
+  if (event.isComposing || count === 0) return;
+  if (event.key === "ArrowDown") select(selected + 1 < count ? selected + 1 : 0);
+  else if (event.key === "ArrowUp") select(selected > 0 ? selected - 1 : count - 1);
+  else if (event.key === "Enter" && selected >= 0) choose(list.children[selected]);
+  else return;
+  event.preventDefault();
+});
+
 text.addEventListener("input", update);
 small.addEventListener("change", update);
-document.addEventListener("selectionchange", () => { if (document.activeElement === text) update(); });
 
-write(new Uint8Array(corpus));
-trie.learn(corpus.byteLength);
-text.setSelectionRange(text.value.length, text.value.length);
+learn(new Uint8Array(corpus));
 update();

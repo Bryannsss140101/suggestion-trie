@@ -2,6 +2,7 @@
 #include <iostream>
 #include <map>
 #include <random>
+#include <tuple>
 #include "Predictor.h"
 
 using Words = std::vector<std::string>;
@@ -78,17 +79,17 @@ void testAgainstMap() {
 
         if (i % 20 != 0)
             continue;
-        std::vector<std::pair<int, std::string>> ranking;
+        std::vector<std::tuple<int, std::size_t, std::string>> ranking;
         Words all;
         for (const auto &[text, count]: expected)
             if (text.compare(0, prefix.size(), prefix) == 0) {
                 all.push_back(text);
-                ranking.emplace_back(-count, text);
+                ranking.emplace_back(-count, text.size(), text);
             }
         std::sort(ranking.begin(), ranking.end());
         Words best;
         for (std::size_t n = 0; n < ranking.size() && n < 5; ++n)
-            best.push_back(ranking[n].second);
+            best.push_back(std::get<2>(ranking[n]));
 
         Words found = trie.suggest(prefix);
         std::sort(found.begin(), found.end());
@@ -109,9 +110,28 @@ void testPredictor() {
     CHECK((predictor.predict("thank you s") == Words{"so", "soon", "see"}));
     CHECK((predictor.predict("thank you so") == Words{"soon"}));
     CHECK((predictor.predict("Hello. T", 1) == Words{"thank"}));
-    CHECK((predictor.predict("for, the ", 2) == Words{"coffee", "help"}));
+    CHECK((predictor.predict("for, the ", 2) == Words{"help", "coffee"}));
     CHECK(predictor.predict("xyz").empty());
     CHECK(predictor.predict("thank", 0).empty());
+}
+
+void testCompletion() {
+    Predictor predictor;
+    CHECK(predictor.complete("a").empty());
+
+    predictor.learn("Binary search\nbinary search tree\r\nBinary, tree. Learn to code!\n\nlearn to draw");
+    CHECK((predictor.complete("bin") == Words{"binary tree", "binary search", "binary search tree"}));
+    CHECK((predictor.complete("Binary s", 1) == Words{"binary search"}));
+    CHECK((predictor.complete("binary search") == Words{"binary search tree"}));
+    CHECK((predictor.complete("learn to ") == Words{"learn to code", "learn to draw"}));
+    CHECK((predictor.complete("I learn t", 1) == Words{"I learn to"}));
+    CHECK(predictor.complete("xyz").empty());
+    CHECK(predictor.complete("I like b").empty());
+    CHECK(predictor.complete("\xC3\xA9").empty());
+    CHECK(predictor.complete("bin", 0).empty());
+
+    predictor.learn("binary search tree");
+    CHECK((predictor.complete("bin", 1) == Words{"binary search tree"}));
 }
 
 int main() {
@@ -120,6 +140,7 @@ int main() {
     testFrequency();
     testAgainstMap();
     testPredictor();
+    testCompletion();
     if (failures == 0)
         std::cout << "All tests passed\n";
     return failures == 0 ? 0 : 1;

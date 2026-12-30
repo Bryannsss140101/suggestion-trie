@@ -1,7 +1,8 @@
 #!/bin/sh
 set -e
 cd "$(dirname "$0")"
-cat ../data/sentences.txt ../data/paragraphs.txt > corpus.txt
+# One entry per line, without the ones the trie cannot store
+cat ../data/searches.txt ../data/sentences.txt ../data/movies.txt ../data/words.txt | LC_ALL=C tr -d '\r' | LC_ALL=C grep -v '[^A-Za-z .,?!]' > corpus.txt
 clang++ --target=wasm32 -std=c++20 -O2 -Wall -Wextra \
     -ffreestanding -fno-exceptions -fno-rtti -nostdlib -mbulk-memory \
     -Iwasm/shim -I../include \

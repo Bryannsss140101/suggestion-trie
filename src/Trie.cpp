@@ -46,7 +46,11 @@ std::vector<std::string> Trie::suggest(const std::string &prefix, const int limi
     std::vector<Match> words = matches(prefix);
     const int size = std::max(0, std::min(limit, static_cast<int>(words.size())));
     std::partial_sort(words.begin(), words.begin() + size, words.end(), [](const Match &a, const Match &b) {
-        return a.count != b.count ? a.count > b.count : a.word < b.word;
+        if (a.count != b.count)
+            return a.count > b.count;
+        if (a.word.size() != b.word.size())
+            return a.word.size() < b.word.size();
+        return a.word < b.word;
     });
 
     std::vector<std::string> suggestions;

@@ -13,13 +13,9 @@
   <main>
     <h1>Suggestion Trie</h1>
 
-    <div class="editor">
-      <textarea id="text" rows="4" aria-label="Text" placeholder="Write in English" autocomplete="off" autocorrect="off" spellcheck="false">I would l</textarea>
-      <div id="suggestions" role="group" aria-label="Suggestions">
-        <button></button>
-        <button></button>
-        <button></button>
-      </div>
+    <div class="search">
+      <input id="text" type="text" value="how to " role="combobox" aria-label="Search" aria-controls="suggestions" aria-expanded="true" aria-autocomplete="list" placeholder="Search in English" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <ul id="suggestions" role="listbox" aria-label="Suggestions"></ul>
     </div>
 
     <div class="scroll"><svg id="trie" role="img"></svg></div>
